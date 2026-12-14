@@ -1,0 +1,41 @@
+name = "lockstep"
+main = "worker/src/index.ts"
+compatibility_date = "2025-06-01"
+
+# The built Vite client (npm run build -> ./dist) is served as static assets.
+# /api/* always goes to the Worker first (REST + lobby WebSockets); other unknown
+# paths fall back to index.html.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "MatchRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Matchmaker", "MatchRoom"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lockstep-db"
+# Replace with the id printed by `npx wrangler d1 create lockstep-db`.
+# Local development (`wrangler dev`) works with this placeholder.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+# Comma separated STUN urls handed to browsers. Public STUN is not a secret.
+STUN_URLS = "stun:stun.cloudflare.com:3478,stun:stun.l.google.com:19302"
+
+# TURN is optional and configured with secrets (never in this file):
+#   Cloudflare Realtime TURN:  wrangler secret put TURN_KEY_ID / TURN_KEY_API_TOKEN
+#   Any other TURN provider:   wrangler secret put TURN_URLS / TURN_USERNAME / TURN_CREDENTIAL
+# See .dev.vars.example and README.md.
